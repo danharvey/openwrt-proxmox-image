@@ -58,11 +58,21 @@ mkdir -p bin
 # must be able to write the mounted output dir regardless of the host uid.
 chmod 777 bin
 
+# Work around an ImageBuilder bug in all 25.12 releases: GetABISuffix prints
+# everything after the first '=' of the package's tags line. Since the 25.12
+# feeds gained extra apk tags (openwrt:section=..., mid-December 2026) that
+# adds bogus words to the package list, and every build fails with
+# "openwrt:section (no such package)". Extract only the abiversion tag. The
+# sed matches nothing once a fixed ImageBuilder is pinned, so drop it then.
+ABI_FIX='s/grep openwrt:abiversion | awk -F= .{print \$\$2; exit}./grep -o "openwrt:abiversion=[^ ]*" | head -n1 | cut -d= -f2/'
+
 docker run --rm -u 1000 \
   -v "$(pwd)/bin:/builder/bin" \
   -v "$STAGE:/builder/files:ro" \
+  -e ABI_FIX="$ABI_FIX" \
   "$IMAGEBUILDER" \
-  make image \
+  sh -c 'sed -i "$ABI_FIX" Makefile && exec make "$@"' sh \
+  image \
   PROFILE="$PROFILE" \
   ROOTFS_PARTSIZE="$ROOTFS_PARTSIZE" \
   EXTRA_IMAGE_NAME="$EXTRA_IMAGE_NAME" \
