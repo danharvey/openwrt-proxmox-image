@@ -51,6 +51,11 @@ luci-app-acme
 
 tailscale
 
+# QEMU guest agent: lets Proxmox freeze the filesystem for consistent
+# backups/snapshots, shut down cleanly and show the guest's IPs. Needs the
+# VM's agent option enabled (see README); without it the service just exits.
+qemu-ga
+
 # Cloud-init first-boot support: mount the Proxmox NoCloud CIDATA ISO
 kmod-fs-isofs
 block-mount

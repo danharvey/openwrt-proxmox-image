@@ -45,6 +45,9 @@ or the old tag is restored over the new one.
      --ipconfig1 ip=192.0.2.10/24,gw=192.0.2.1 --nameserver 192.0.2.1
    ```
 
+   Optionally enable the QEMU guest agent (`qm set <vmid> --agent enabled=1`),
+   see [Notes](#notes).
+
 4. Boot. The first-boot script mounts the CIDATA volume and applies hostname,
    SSH authorized keys, and static/DHCP interface config, then deletes itself.
    The stock `192.168.1.1` LAN + DHCP server is removed when network config is
@@ -104,3 +107,11 @@ Things to keep in mind when changing this:
   rewrites the partition table from the image.
 - Image uses OpenSSH instead of dropbear and includes python3, so it is
   ansible-manageable out of the box.
+- The image includes the QEMU guest agent (`qemu-ga`), so Proxmox can
+  freeze the filesystem before backups and snapshots, shut the VM down
+  cleanly and show its IP addresses. Enable it on the VM with
+  `qm set <vmid> --agent enabled=1`. The agent's virtio port only appears
+  after the VM is **stopped and started** (a reboot from inside the guest is
+  not enough); from then on the agent starts at boot. Check it with
+  `qm agent <vmid> ping`. Without the option the agent has no port to open:
+  it exits at boot and procd stops retrying after a few attempts.
