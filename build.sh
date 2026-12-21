@@ -12,7 +12,7 @@
 set -eu
 
 # Renovate keeps this pinned to the latest stable release (docker datasource).
-IMAGEBUILDER="openwrt/imagebuilder:x86-64-25.12.6@sha256:b7cc4a580367f48436f4b2c00ef4aa8f8a0024d63ffc8248900ffa4b960761b4"
+IMAGEBUILDER="openwrt/imagebuilder:x86-64-25.12.7@sha256:7875d1e25b29169530ac9b82a710c563edb9bc2b75ef2d2c2bc7362d6baaaf46"
 
 PROFILE="generic"
 # x86 sysupgrade rewrites the partition table from the image: this value must
